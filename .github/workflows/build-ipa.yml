@@ -1,0 +1,46 @@
+# FlightPlanner 原生殼：雲端 macOS 建置未簽名 IPA，供 AltStore 以使用者自己的
+# 免費 Apple ID 簽名側載。注意：此 workflow 必須位於 GitHub repo 根目錄的
+# .github/workflows/ 下（把 native/ 資料夾「內容」當 repo 根目錄上傳即可）。
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:          # 手動觸發（Actions 頁面按 Run workflow）
+  push:
+    tags: ["v*"]              # 推 v 開頭 tag 時自動建置
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project FlightPlanner.xcodeproj \
+            -scheme FlightPlanner \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: bash scripts/package-ipa.sh
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlightPlanner-unsigned-ipa
+          path: build/FlightPlanner-unsigned.ipa
+          retention-days: 30
