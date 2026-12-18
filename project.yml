@@ -1,0 +1,31 @@
+# XcodeGen 專案規格 — 在 macOS 上執行 `xcodegen generate` 產生 FlightPlanner.xcodeproj
+# GitHub Actions workflow 會自動做這件事，本機（Windows）不需要也不能編譯 iOS。
+name: FlightPlanner
+options:
+  bundleIdPrefix: dev.yuci0216
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # 免費 Apple ID 側載：不綁團隊，AltStore 安裝時會用使用者自己的 Apple ID 重簽。
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+targets:
+  FlightPlanner:
+    type: application
+    platform: iOS
+    sources:
+      - path: FlightPlanner
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.yuci0216.flightplanner
+        INFOPLIST_FILE: FlightPlanner/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"   # iPhone + iPad
+        ENABLE_PREVIEWS: "YES"
+    # 之後加 Live Activity / 小工具時，在這裡加 extension target 並 dependsOn，
+    # 範本見 Extensions/README-LiveActivity-Widget.md（注意免費 Apple ID 的 app 數量限制）。
